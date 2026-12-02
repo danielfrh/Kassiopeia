@@ -52,11 +52,11 @@ class FieldPointGenerator{
             if( inDim==1 ) {
                 SetDim( inDim );
                 retVal = GenerateFieldPoints1dim();
+            }
+            else if( inDim==2) {
+                SetDim( inDim );
+                retVal = GenerateFieldPoints2dim();
             };
-            // else if( inDim==2) {
-            //     SetDim( inDim );
-            //     retVal = GenerateFieldPoints2dim();
-            // };
             if( retVal>0 ) mainmsg(eError) << "Field point computation failed." << eom; 
         };
 
@@ -176,19 +176,22 @@ class FieldPointGenerator{
             const double height = std::abs(Lv);
     
             // 5. Lineare Skalierung der Schrittweiten
-            double step_u = GetNPoints() * ( width / diagLength);
-            double step_v = GetNPoints() * ( height / diagLength);
-    
+            double step_u = ( width / diagLength ) / GetNPoints();
+            double step_v = ( height / diagLength ) / GetNPoints();
+            std::cout << GetNPoints() << std::endl;
+            std::cout << step_u << "     " << step_v << std::endl;
             if (step_u <= 0) step_u = GetNPoints();
             if (step_v <= 0) step_v = GetNPoints();
 
              // 6. Aequidistante Punkte generieren
+            KThreeVector calcPoint;
             for (double u = 0; u <= width; u += step_u) {
                 for (double v = 0; v <= height; v += step_v) {
                     double sign_u = (Lu >= 0) ? 1.0 : -1.0;
                     double sign_v = (Lv >= 0) ? 1.0 : -1.0;
                     
-                    const KThreeVector calcPoint = GetStartPoint() + u_axis * (u * sign_u) + v_axis * (v * sign_v);
+                    calcPoint = GetStartPoint() + u_axis * (u * sign_u) + v_axis * (v * sign_v);
+                    mainmsg(eNormal)<<"Here"<< calcPoint <<eom;
                     SetPositionToResultVector( calcPoint );
                 }
             }

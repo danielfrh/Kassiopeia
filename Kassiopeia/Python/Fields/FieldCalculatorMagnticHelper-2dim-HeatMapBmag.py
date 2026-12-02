@@ -1,23 +1,51 @@
+import sys
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 import seaborn as sns
+from matplotlib.ticker import StrMethodFormatter
 
-# 1. CSV-Datei einlesen
-# Da die erste Zeile ('4' als Anzahl der Punkte) übersprungen werden muss, nutzen wir skiprows=1.
-# Da die Werte durch Leerzeichen getrennt sind, nutzen wir delim_whitespace=True.
-df = pd.read_csv("test.csv", skiprows=1, header=None, delim_whitespace=True)
+dateipfad1 = sys.argv[1]
 
-# 2. Spalten benennen (X, Y, Z und Magnetfeldwert)
-df.columns = ["x", "y", "z", "magnetfeld"]
+# "Id" mit aufnehmen, da es als index_col verwendet wird
+titles = ["Id", "x", "y", "z", "Bx", "By", "Bz", "Bmag"]
+
+df1 = pd.read_csv(
+    dateipfad1,
+    sep=r"\s+",  # ggf. auf '\t' ändern, falls es echte Tabs sind
+    header=0,
+    index_col="Id",
+    usecols=titles,
+    dtype={
+        "Id": np.int64,
+        "x": float,
+        "y": float,
+        "z": float,
+        "Bx": float,
+        "By": float,
+        "Bz": float,
+        "Bmag": float,
+    },
+)
+print(df1)
 
 # 3. DataFrame in ein Pivot-Format bringen (X und Y als Achsen, Magnetfeld als Werte)
-pivot_df = df.pivot(index="y", columns="x", values="magnetfeld")
+pivot_df = df1.pivot(index="y", columns="x", values="Bmag")
 
 # 4. Heatmap mit Seaborn erstellen
 plt.figure(figsize=(6, 5))
 sns.heatmap(
-    pivot_df, annot=True, cmap="viridis", cbar_kws={"label": "Magnetfeld"}
+    pivot_df, annot=False, cmap="viridis", fmt=".2f", cbar_kws={"label": "Bmag"}
 )
+ax = sns.heatmap(
+    pivot_df, annot=False, cmap="viridis", fmt=".2f", cbar_kws={"label": "Bmag"}
+)
+ax.xaxis.set_major_formatter(StrMethodFormatter("{x:.2f}"))
+ax.yaxis.set_major_formatter(StrMethodFormatter("{x:.2f}"))
+
+cbar_kws={"label": "Bmag", "format": "%.2f"}
+
+
 
 # 5. Diagramm anpassen und anzeigen
 plt.title("Magnetfeld Heatmap nach kartesischen Koordinaten")
@@ -25,7 +53,6 @@ plt.xlabel("X-Koordinate")
 plt.ylabel("Y-Koordinate")
 plt.tight_layout()
 
-# Optional: Als Bild speichern
 plt.savefig("magnetfeld_heatmap.png", dpi=300)
 plt.show()
 
